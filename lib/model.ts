@@ -1,16 +1,32 @@
-// Token Radar — the valuation model (radar-2).
+// Token Radar — the valuation model (radar-3).
 //
 // One sealed snapshot in, one ranked board out. Every number below comes from
-// the snapshot's own figures: TVL, 7-day TVL change, listing age, chain count
-// and category. No protocol name is ever special-cased.
+// the snapshot's own figures: TVL, 7-day TVL change, listing age, chain count,
+// category — and, since radar-3, the live market's own pricing. No protocol
+// name is ever special-cased.
 //
 //   base       = tvl_usd x BASE_MULTIPLE
-//   growth     = clamp(change_7d, -50, 150) per cent
+//   growth     = clamp(change_7d, -50, 50) per cent
 //   growthMult = 1 + (growth / 100) x GROWTH_WEIGHT
 //   maturity   = 0.5 + min(age_days, 730) / 730 x 0.5     (age unknown: 365)
 //   chainMult  = 1 + min(chains, 5) x 0.03                (more chains, wider reach)
 //   discount   = 0.5 for wrapped / staked / bridged products, else 1
 //   implied    = max(1, round(base x growthMult x maturity x chainMult x discount))
+//
+// Two changes from radar-2, both argued from the snapshot itself:
+//
+//   1. BASE_MULTIPLE is no longer asserted. It is the median market-cap-to-TVL
+//      ratio of the snapshot's own live-token protocols (119 of them carry
+//      both figures; the median is 0.25x), recomputed from the snapshot at run
+//      time by calibrateBaseMultiple. A launch is priced at the multiple live
+//      tokens actually trade at. The mean is useless here — a few tokens trade
+//      at hundreds of times TVL — so the median is the market.
+//   2. The growth clamp tightens from +150% to +50%. A single week is a
+//      momentum signal, not a valuation event: this snapshot's largest 7-day
+//      print is +4,448% (a listing artifact, not growth), and under radar-2 it
+//      still bought a x2.05 multiplier. Under radar-3 one week can add at most
+//      +35% to a protocol's implied value, so the spike-heavy rows (shift-defi,
+//      nuva, monolith-market) fall back to where their TVL puts them.
 //
 // The discount is the model's judgement call, stated openly — and it is not
 // enough on its own: a bridge, a liquid-staking token or a restaked product
@@ -60,10 +76,13 @@ export interface ModelConstants {
 }
 
 export const MODEL: ModelConstants = {
-  base_multiple: 0.3,
+  // 0.25 is the live median market-cap-to-TVL ratio in the sealed snapshot,
+  // recomputed at run time by calibrateBaseMultiple; it is the fallback when
+  // a snapshot carries no live-token protocol to calibrate against.
+  base_multiple: 0.25,
   growth_weight: 0.7,
   growth_floor: -50,
-  growth_cap: 150,
+  growth_cap: 50,
   maturity_floor: 0.5,
   maturity_range: 0.5,
   maturity_days: 730,
@@ -74,7 +93,40 @@ export const MODEL: ModelConstants = {
 };
 
 /** The model's version label: the dashboard names it. */
-export const MODEL_VERSION = 'radar-2';
+export const MODEL_VERSION = 'radar-3';
+
+/** The live market's own pricing, computed from the snapshot at run time. */
+export interface Calibration {
+  /** Live-token protocols carrying both a market cap and a TVL. */
+  live_count: number;
+  /** Their median market-cap-to-TVL ratio (4 decimals). */
+  median_mcap_tvl: number;
+  /** The base multiple the board actually prices launches at (median, 2 decimals). */
+  base_multiple: number;
+}
+
+/**
+ * The base multiple, calibrated from the snapshot's own live set: the median
+ * market-cap-to-TVL ratio across every live-token protocol that carries both
+ * figures. The median, not the mean — a few live tokens trade at hundreds of
+ * times TVL, and the mean would price every launch off those outliers.
+ */
+export function calibrateBaseMultiple(snapshot: Snapshot): Calibration {
+  const ratios = snapshot.protocols
+    .filter((p) => !isPreToken(p) && p.category !== 'CEX' && p.mcap_usd !== null && p.mcap_usd > 0 && p.tvl_usd > 0)
+    .map((p) => (p.mcap_usd as number) / p.tvl_usd)
+    .sort((a, b) => a - b);
+  if (ratios.length === 0) {
+    return { live_count: 0, median_mcap_tvl: MODEL.base_multiple, base_multiple: MODEL.base_multiple };
+  }
+  const median = ratios[Math.floor(ratios.length / 2)]!;
+  const base = Math.round(median * 100) / 100;
+  return {
+    live_count: ratios.length,
+    median_mcap_tvl: Math.round(median * 1e4) / 1e4,
+    base_multiple: base > 0 ? base : MODEL.base_multiple,
+  };
+}
 
 /** How many live-token protocols the Live view carries, by market cap. */
 export const LIVE_ROWS = 24;
@@ -164,6 +216,7 @@ export interface RadarData {
   floor_usd: number;
   model: ModelConstants;
   model_version: string;
+  calibration: Calibration;
   watchlist_size: number;
   board_size: number;
   early_size: number;
@@ -352,8 +405,41 @@ function actionFor(p: SnapshotProtocol, capital: number, chain: string): string 
 }
 
 /**
+ * The weekly action, written for the protocol's own category: a farmer's
+ * second, third and fourth touches should look like use of that protocol,
+ * not a generic "do something". Same cost and time for every protocol.
+ */
+function weeklyActionFor(p: SnapshotProtocol, chain: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  const name = p.name;
+  const tail = 'so the wallet shows repeated use instead of one deposit.';
+  if (c.includes('lend') || c.includes('cdp')) return `Repay a small part of the loan on ${name} and borrow it back, ${tail}`;
+  if (c.includes('dex') || c.includes('amm')) return `Swap a small amount through ${name}'s deepest pool on ${chain}, ${tail}`;
+  if (c.includes('bridge')) return `Bridge a small amount back across ${name} to ${chain}, ${tail}`;
+  if (c.includes('liquid staking') || c.includes('restak') || c.includes('staking')) return `Unstake a small amount through ${name} and stake it again, ${tail}`;
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('options')) return `Close the small hedged trade on ${name} and open a fresh one, ${tail}`;
+  if (c.includes('yield') || c.includes('aggregator')) return `Move a small amount between ${name} vaults on ${chain}, ${tail}`;
+  if (c.includes('rwa')) return `Buy a small amount more of the yield-bearing asset ${name} issues on ${chain}, ${tail}`;
+  if (c.includes('stable')) return `Mint a small amount more of the stable asset on ${name} (${chain}), ${tail}`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('capital')) return `Reallocate a small amount between ${name} vaults on ${chain}, ${tail}`;
+  if (c.includes('prediction')) return `Back another outcome with a small stake on ${name}, ${tail}`;
+  if (c.includes('insurance')) return `Top up the cover on ${name} (${chain}) with a small amount, ${tail}`;
+  if (c.includes('launchpad')) return `Commit a small amount to the next launch on ${name}, ${tail}`;
+  return `Do one real action on the protocol every week — a deposit, a swap, a borrow or a vote — so the wallet reads as a user, not a single deposit.`;
+}
+
+/** What the protocol's own 7-day TVL move says about holding: momentum to ride, or a dip to sit through. */
+function holdNote(p: SnapshotProtocol): string {
+  const g = p.change_7d;
+  if (g === null) return '';
+  if (g >= 10) return ` TVL is up ${g.toFixed(1)}% in the last 7 days, so the farm is catching momentum — stay in through the next snapshots.`;
+  if (g <= -10) return ` TVL is down ${Math.abs(g).toFixed(1)}% in the last 7 days; a dip is not a reason to leave, snapshots reward positions held through them.`;
+  return '';
+}
+
+/**
  * A protocol's farm plan: six steps, each an action with a cost and a time. The plan is derived from
- * the protocol's own record (category, chains, TVL, age), never from a hand-written list of names.
+ * the protocol's own record (category, chains, TVL, age, 7-day change), never from a hand-written list of names.
  */
 export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const chain = chainOf(p);
@@ -369,12 +455,12 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
     },
     { text: action, cost: `$${capital} of capital plus about $${gas} of gas`, time: '20 minutes to set up' },
     {
-      text: `Do one real action on the protocol every week — a deposit, a swap, a borrow or a vote — so the wallet reads as a user, not a single deposit.`,
+      text: weeklyActionFor(p, chain),
       cost: 'about $2 of gas a week',
       time: '10 minutes a week',
     },
     {
-      text: `Leave the position untouched for at least ${hold} days, so it is counted in several snapshots instead of one.`,
+      text: `Leave the position untouched for at least ${hold} days, so it is counted in several snapshots instead of one.${holdNote(p)}`,
       cost: `the $${capital} stays locked in the position`,
       time: `${hold} days`,
     },
@@ -431,9 +517,11 @@ export function radarRow(row: BoardRow): RadarRow {
   };
 }
 
-/** Everything the dashboard renders, from the snapshot. */
+/** Everything the dashboard renders, from the snapshot. The base multiple is calibrated from the snapshot's own live set before the board is built, so the model the dashboard shows is the model that scored the board. */
 export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): { board: BoardRow[]; radar: RadarData } {
-  const board = buildBoard(snapshot, model);
+  const calibration = calibrateBaseMultiple(snapshot);
+  const effective: ModelConstants = { ...model, base_multiple: calibration.base_multiple };
+  const board = buildBoard(snapshot, effective);
   const live = liveRows(snapshot);
   const excluded = excludedRows(snapshot);
   const early = board.filter((r) => !r.on_watchlist).length;
@@ -441,8 +529,9 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
     as_of: snapshot.as_of,
     source: snapshot.source,
     floor_usd: snapshot.floor_usd,
-    model,
+    model: effective,
     model_version: MODEL_VERSION,
+    calibration,
     watchlist_size: snapshot.watchlist.length,
     board_size: board.length,
     early_size: early,

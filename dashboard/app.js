@@ -61,6 +61,7 @@
     var s = xs.slice().sort(function (a, b) { return a - b; });
     return s[Math.floor(s.length / 2)];
   }
+  var cal = DATA.calibration || { live_count: 0, median_mcap_tvl: model.base_multiple };
   $('method').innerHTML =
     '<p><strong>Formula.</strong> <code>implied = TVL × ' + model.base_multiple + ' × growth × maturity × chains</code>, ' +
     'where growth clamps the 7-day TVL change to [' + model.growth_floor + '%, ' + model.growth_cap + '%] and weights it ' +
@@ -69,13 +70,22 @@
     model.chain_cap + ' chains. Wrapped / staked / bridged products are not ranked at all: their token already ' +
     'trades in another form, so no discount can make them launch candidates — they are listed, with the reason, ' +
     'in the “Not ranked” section instead.</p>' +
+    '<p><strong>Calibration.</strong> The base multiple is not asserted: it is the live market\u2019s own pricing, ' +
+    'recomputed from this snapshot — the median market-cap-to-TVL ratio across the ' + cal.live_count +
+    ' live-token protocols that carry both figures is ' + Number(cal.median_mcap_tvl).toFixed(2) +
+    '×, so a launch is priced at ' + model.base_multiple + '× TVL, the same multiple live tokens actually trade at. ' +
+    'The mean is useless here (a few tokens trade at hundreds of times TVL); the median is the market. ' +
+    'And one week is a momentum signal, not a valuation event: the growth clamp stops at +' + model.growth_cap +
+    '%, so the snapshot\u2019s largest 7-day print (+4,448%) can add at most +' + Math.round(model.growth_cap * model.growth_weight) +
+    '% to a protocol instead of doubling it.</p>' +
     '<p><strong>Coverage.</strong> The board ranks every protocol on the snapshot watchlist (' + DATA.watchlist_size +
     ') plus every other rankable pre-token protocol below the floor (' + DATA.early_size +
     ' early rows). Rankable means: the record carries no token (no market cap, no CoinGecko id, no symbol), ' +
     'not a CEX, and not a versioned pool. Live-token protocols are never ranked — they sit in the live set below.</p>' +
     '<p><strong>Farm plans.</strong> Each row carries six steps derived from its own record — category decides the ' +
     'action, TVL decides the capital ($50–$300), age decides the hold (30–90 days) — with a cost and a time on ' +
-    'every step. The page regenerates them from the same derivation main.ts writes to board.json.</p>' +
+    'every step. The weekly step is written for the protocol\u2019s own category, and the hold step says what the ' +
+    'protocol\u2019s own 7-day TVL move means for staying in. The page regenerates them from the same derivation main.ts writes to board.json.</p>' +
     '<p><strong>Limits.</strong> Implied value is the entry\u2019s own claim from the snapshot\u2019s figures, never ' +
     'make.fun\u2019s. A protocol that “records no token” may still have one its DefiLlama record does not carry. ' +
     'Nothing here predicts whether or when a token launches, and no step is financial advice.</p>';
@@ -172,11 +182,11 @@
     var c = (p.category || '').toLowerCase();
     var name = p.name;
     if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0) return 'Lend $' + capital + ' of USDC on ' + name + ' (' + chain + ') and leave the loan open.';
-    if (c.indexOf('dex') >= 0 || c.indexOf('amm') >= 0) return 'Add $' + capital + ' of liquidity to ' + name + '\u2019s deepest pool on ' + chain + ' and leave it in range.';
+    if (c.indexOf('dex') >= 0 || c.indexOf('amm') >= 0) return 'Add $' + capital + ' of liquidity to ' + name + '\'s deepest pool on ' + chain + ' and leave it in range.';
     if (c.indexOf('bridge') >= 0) return 'Move $' + capital + ' of USDC across ' + name + ' to ' + chain + ', then put the bridged funds to work in its app.';
     if (c.indexOf('liquid staking') >= 0 || c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) return 'Stake $' + capital + ' through ' + name + ' on ' + chain + ' and hold the receipt token.';
     if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('options') >= 0) return 'Post $' + capital + ' of USDC as margin on ' + name + ' and open a single small hedged trade.';
-    if (c.indexOf('yield') >= 0 || c.indexOf('aggregator') >= 0) return 'Deposit $' + capital + ' into ' + name + '\u2019s highest-yield vault on ' + chain + ' and let it compound.';
+    if (c.indexOf('yield') >= 0 || c.indexOf('aggregator') >= 0) return 'Deposit $' + capital + ' into ' + name + '\'s highest-yield vault on ' + chain + ' and let it compound.';
     if (c.indexOf('rwa') >= 0) return 'Buy $' + capital + ' of the yield-bearing asset ' + name + ' issues on ' + chain + ' and hold it.';
     if (c.indexOf('stable') >= 0) return 'Mint $' + capital + ' of the stable asset on ' + name + ' (' + chain + ') and keep it minted.';
     if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('capital') >= 0) return 'Allocate $' + capital + ' to a ' + name + ' vault on ' + chain + ' and hold the vault shares.';
@@ -184,6 +194,31 @@
     if (c.indexOf('insurance') >= 0) return 'Buy $' + capital + ' of cover on ' + name + ' (' + chain + ') and keep the policy live.';
     if (c.indexOf('launchpad') >= 0) return 'Commit $' + capital + ' to the next launch on ' + name + ' and hold the allocation.';
     return 'Put $' + capital + ' of USDC to work in ' + name + ' on ' + chain + ' and keep the position live.';
+  }
+  function weeklyActionFor(p, chain) {
+    var c = (p.category || '').toLowerCase();
+    var name = p.name;
+    var tail = 'so the wallet shows repeated use instead of one deposit.';
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0) return 'Repay a small part of the loan on ' + name + ' and borrow it back, ' + tail;
+    if (c.indexOf('dex') >= 0 || c.indexOf('amm') >= 0) return 'Swap a small amount through ' + name + '\'s deepest pool on ' + chain + ', ' + tail;
+    if (c.indexOf('bridge') >= 0) return 'Bridge a small amount back across ' + name + ' to ' + chain + ', ' + tail;
+    if (c.indexOf('liquid staking') >= 0 || c.indexOf('restak') >= 0 || c.indexOf('staking') >= 0) return 'Unstake a small amount through ' + name + ' and stake it again, ' + tail;
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('options') >= 0) return 'Close the small hedged trade on ' + name + ' and open a fresh one, ' + tail;
+    if (c.indexOf('yield') >= 0 || c.indexOf('aggregator') >= 0) return 'Move a small amount between ' + name + ' vaults on ' + chain + ', ' + tail;
+    if (c.indexOf('rwa') >= 0) return 'Buy a small amount more of the yield-bearing asset ' + name + ' issues on ' + chain + ', ' + tail;
+    if (c.indexOf('stable') >= 0) return 'Mint a small amount more of the stable asset on ' + name + ' (' + chain + '), ' + tail;
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('capital') >= 0) return 'Reallocate a small amount between ' + name + ' vaults on ' + chain + ', ' + tail;
+    if (c.indexOf('prediction') >= 0) return 'Back another outcome with a small stake on ' + name + ', ' + tail;
+    if (c.indexOf('insurance') >= 0) return 'Top up the cover on ' + name + ' (' + chain + ') with a small amount, ' + tail;
+    if (c.indexOf('launchpad') >= 0) return 'Commit a small amount to the next launch on ' + name + ', ' + tail;
+    return 'Do one real action on the protocol every week — a deposit, a swap, a borrow or a vote — so the wallet reads as a user, not a single deposit.';
+  }
+  function holdNote(p) {
+    var g = p.change_7d;
+    if (g === null || g === undefined) return '';
+    if (g >= 10) return ' TVL is up ' + g.toFixed(1) + '% in the last 7 days, so the farm is catching momentum — stay in through the next snapshots.';
+    if (g <= -10) return ' TVL is down ' + Math.abs(g).toFixed(1) + '% in the last 7 days; a dip is not a reason to leave, snapshots reward positions held through them.';
+    return '';
   }
   function farmSteps(p) {
     var chain = chainOf(p);
@@ -193,9 +228,9 @@
     return [
       'Open a fresh wallet for this farm only, fund it with $' + (capital + 20) + ', and store its seed phrase offline where nobody else can read it. Cost: about $3 of gas to fund it. Time: 10 minutes.',
       actionFor(p, capital, chain) + ' Cost: $' + capital + ' of capital plus about $' + gas + ' of gas. Time: 20 minutes to set up.',
-      'Do one real action on the protocol every week — a deposit, a swap, a borrow or a vote — so the wallet reads as a user, not a single deposit. Cost: about $2 of gas a week. Time: 10 minutes a week.',
-      'Leave the position untouched for at least ' + hold + ' days, so it is counted in several snapshots instead of one. Cost: the $' + capital + ' stays locked in the position. Time: ' + hold + ' days.',
-      'When a claim opens, go to the protocol\u2019s own site or its official announcement and claim only from the link it publishes; never pay anyone to claim for you. Cost: no fee to check, and a claim never asks for payment. Time: 10 minutes.',
+      weeklyActionFor(p, chain) + ' Cost: about $2 of gas a week. Time: 10 minutes a week.',
+      'Leave the position untouched for at least ' + hold + ' days, so it is counted in several snapshots instead of one.' + holdNote(p) + ' Cost: the $' + capital + ' stays locked in the position. Time: ' + hold + ' days.',
+      'When a claim opens, go to the protocol\'s own site or its official announcement and claim only from the link it publishes; never pay anyone to claim for you. Cost: no fee to check, and a claim never asks for payment. Time: 10 minutes.',
       'Log the wallet address, the dates and every transaction hash, so you can repeat the farm or unwind it without guessing. Cost: nothing but the log. Time: 5 minutes.',
     ];
   }
@@ -266,6 +301,11 @@
   }).join('');
 
   // ---- sandbox ------------------------------------------------------------------
+  // The sliders start at the board's own constants, so the sandbox agrees with
+  // the board before the reader touches anything.
+  $('sBase').value = model.base_multiple;
+  $('sGrowth').value = model.growth_weight;
+  $('sChain').value = model.chain_step;
   function recompute() {
     var base = Number($('sBase').value);
     var gw = Number($('sGrowth').value);
