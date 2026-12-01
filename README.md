@@ -1,4 +1,8 @@
-# Token Radar
+# token-radar-01-entry
+
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/taufik52/token-radar-01-entry/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/taufik52/token-radar-01-entry/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 Every protocol that records no token — ranked by what its launch would be
 worth.
@@ -101,3 +105,14 @@ Implied value is the entry's own claim from the snapshot's figures, never
 make.fun's. A protocol that "records no token" may still have one that its
 DefiLlama record does not carry. Nothing here predicts whether or when a
 token launches, and no step is financial advice.
+
+## Run it
+
+```sh
+node main.ts --input <snapshot.json | directory>
+MAKEFUN_OUTPUT_DIR=out node main.ts --input snapshot.json
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
