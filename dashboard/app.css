@@ -17,25 +17,30 @@
     --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
+/* Every element measures with its border included, so padding never overflows a card. */
 * {
     box-sizing: border-box;
 }
 
+/* The page body: dark background, light text, system sans, roomy leading. */
 body {
     margin: 0;
     color: var(--text);
     background: var(--bg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
     font-size: 15px;
     line-height: 1.55;
 }
 
+/* The centred column the whole page lives in. */
 .page {
     max-width: 1240px;
     margin: 0 auto;
     padding: 28px 24px 40px;
 }
 
+/* Headings sit tight above their content. */
 h1, h2 {
     margin: 0 0 12px;
     line-height: 1.2;
@@ -45,6 +50,7 @@ h2 {
     font-size: 20px;
 }
 
+/* Body paragraphs carry a bottom margin, except the last one in a block. */
 p {
     margin: 0 0 12px;
 }
@@ -63,6 +69,7 @@ p:last-child {
     gap: 32px;
 }
 
+/* The wordmark: large, tracked out, TOKEN in text colour, RADAR in accent. */
 .masthead h1 {
     font-size: 42px;
     letter-spacing: 0.04em;
@@ -77,6 +84,7 @@ p:last-child {
     color: var(--accent);
 }
 
+/* The tagline under the title, muted and capped in width. */
 .tagline {
     color: var(--muted);
     max-width: 520px;
@@ -84,6 +92,7 @@ p:last-child {
     margin: 0;
 }
 
+/* Snapshot line and model pill, right-aligned on wide screens. */
 .masthead-meta {
     text-align: right;
     max-width: 520px;
@@ -95,6 +104,7 @@ p:last-child {
     margin-bottom: 10px;
 }
 
+/* The model pill: accent background, dark text, fully rounded. */
 .pill {
     display: inline-block;
     padding: 4px 12px;
@@ -105,6 +115,7 @@ p:last-child {
     font-size: 13px;
 }
 
+/* The accent rule under the masthead. */
 .rule {
     border: none;
     border-top: 2px solid var(--accent);
@@ -114,6 +125,7 @@ p:last-child {
 
 /* Cards, and the four headline stats. */
 
+/* The standard card: panel background, hairline border, soft corners. */
 .card {
     padding: 20px 24px;
     margin-bottom: 20px;
@@ -122,6 +134,7 @@ p:last-child {
     border-radius: 12px;
 }
 
+/* Four headline stats in a row. */
 .stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -129,6 +142,7 @@ p:last-child {
     margin-bottom: 20px;
 }
 
+/* One stat: a card with a big number and a small note. */
 .stat {
     padding: 18px 20px;
     background: var(--panel);
@@ -148,6 +162,7 @@ p:last-child {
     margin-top: 4px;
 }
 
+/* Explainer copy reads muted; its key terms read in full text colour. */
 .explainer p {
     color: var(--muted);
 }
@@ -158,6 +173,7 @@ p:last-child {
 
 /* The filters row. */
 
+/* Search, category, chain and TVL share the row; the checkbox takes what it needs. */
 .filter-grid {
     display: grid;
     grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
@@ -165,12 +181,14 @@ p:last-child {
     align-items: end;
 }
 
+/* One filter field: label stacked above its control. */
 .field {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
+/* Small caps labels for the filter fields. */
 .field-label {
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -179,6 +197,7 @@ p:last-child {
     font-weight: 700;
 }
 
+/* Text search and selects share the dark input style. */
 input[type="search"], select {
     width: 100%;
     padding: 9px 12px;
@@ -198,6 +217,7 @@ select {
     cursor: pointer;
 }
 
+/* The watchlist checkbox sits on one row with its label. */
 .check-field {
     flex-direction: row;
     align-items: center;
@@ -215,6 +235,7 @@ select {
 
 /* Tables: the board, the live set, the not-ranked list. */
 
+/* Section heading with its row count pushed to the right. */
 .section-head {
     display: flex;
     justify-content: space-between;
@@ -226,12 +247,14 @@ select {
     margin-bottom: 0;
 }
 
+/* The small muted count beside a section heading. */
 .count {
     color: var(--muted);
     font-size: 13px;
     margin: 0;
 }
 
+/* Tables span the card and collapse their borders. */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -244,6 +267,7 @@ th, td {
     vertical-align: top;
 }
 
+/* Column headers: small caps, muted, ruled underneath. */
 th {
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -256,10 +280,12 @@ td {
     border-bottom: 1px solid var(--row-line);
 }
 
+/* The last row in a table body carries no bottom rule. */
 tbody tr:last-child td {
     border-bottom: none;
 }
 
+/* Board rows are clickable and lift on hover. */
 tbody tr {
     cursor: pointer;
 }
@@ -268,11 +294,13 @@ tbody tr:hover td {
     background: #131b15;
 }
 
+/* Numbers right-align on tabular figures so columns line up. */
 .num {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
 
+/* The protocol name reads bold; its slug sits faint underneath. */
 .proto-name {
     font-weight: 700;
 }
@@ -283,6 +311,7 @@ tbody tr:hover td {
     margin-top: 2px;
 }
 
+/* The amber WATCHLIST badge beside a watched slug. */
 .badge-watch {
     display: inline-block;
     padding: 2px 7px;
@@ -296,6 +325,7 @@ tbody tr:hover td {
     vertical-align: 1px;
 }
 
+/* Seven-day moves: up in accent green, down in red. */
 .up {
     color: var(--accent);
 }
@@ -304,18 +334,21 @@ tbody tr:hover td {
     color: var(--red);
 }
 
+/* The note under a table: muted, small, spaced from the rows. */
 .table-note {
     color: var(--muted);
     font-size: 13px;
     margin-top: 14px;
 }
 
+/* Section introductions read muted. */
 .section-intro {
     color: var(--muted);
 }
 
 /* The detail view: facts, the model box, the farm plan. */
 
+/* The detail section is a card-width block under the board. */
 .detail-section {
     margin-bottom: 20px;
 }
@@ -324,6 +357,7 @@ tbody tr:hover td {
     display: none;
 }
 
+/* Detail header: rank and name on the left, close button on the right. */
 .detail-head {
     display: flex;
     justify-content: space-between;
@@ -337,6 +371,7 @@ tbody tr:hover td {
     font-size: 22px;
 }
 
+/* The close button: quiet until hovered. */
 .close-btn {
     padding: 7px 14px;
     background: var(--panel-2);
@@ -352,6 +387,7 @@ tbody tr:hover td {
     border-color: var(--muted);
 }
 
+/* Facts and the model box sit side by side. */
 .detail-cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -359,6 +395,7 @@ tbody tr:hover td {
     margin-bottom: 20px;
 }
 
+/* Small caps titles above the facts and the model box. */
 .facts-title, .model-title {
     font-size: 11px;
     letter-spacing: 0.1em;
@@ -368,6 +405,7 @@ tbody tr:hover td {
     margin-bottom: 10px;
 }
 
+/* One fact: label in a fixed column, value beside it, ruled below. */
 .fact-row {
     display: grid;
     grid-template-columns: 160px 1fr;
@@ -392,6 +430,7 @@ tbody tr:hover td {
     font-weight: 800;
 }
 
+/* The model walk-through: monospace, pre-wrapped, on the darker panel. */
 .model-box {
     padding: 14px 18px;
     font-family: var(--mono);
@@ -405,6 +444,7 @@ tbody tr:hover td {
 
 /* The farm plan: numbered steps. */
 
+/* The ordered list is unstyled: the counter draws the numbers. */
 .farm {
     list-style: none;
     margin: 0;
@@ -412,6 +452,7 @@ tbody tr:hover td {
     counter-reset: step;
 }
 
+/* One farm step: a numbered disc and the step text. */
 .farm li {
     counter-increment: step;
     display: flex;
@@ -425,6 +466,7 @@ tbody tr:hover td {
     border-bottom: none;
 }
 
+/* The numbered disc: accent circle, dark numeral, centred. */
 .farm li::before {
     content: counter(step);
     flex: 0 0 26px;
@@ -441,6 +483,7 @@ tbody tr:hover td {
     margin-top: 1px;
 }
 
+/* The verdict and why-this-rank lines read muted with a strong lead. */
 .why {
     color: var(--muted);
     margin-top: 18px;
@@ -452,6 +495,7 @@ tbody tr:hover td {
 
 /* The sandbox: sliders on the left, the top 10 on the right. */
 
+/* Sliders take a fixed column; the top 10 takes the rest. */
 .sandbox-grid {
     display: grid;
     grid-template-columns: 300px 1fr;
@@ -465,6 +509,7 @@ tbody tr:hover td {
     gap: 18px;
 }
 
+/* One slider: label and value on top, the range input below. */
 .slider-row {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -476,6 +521,7 @@ tbody tr:hover td {
     font-size: 14px;
 }
 
+/* The slider's current value reads in accent green. */
 .slider-value {
     color: var(--accent);
     font-weight: 700;
@@ -488,6 +534,7 @@ tbody tr:hover td {
     accent-color: var(--accent);
 }
 
+/* The sandbox top 10: a numbered list with a value floated right. */
 .sandbox-top {
     list-style: decimal;
     margin: 0;
@@ -516,6 +563,7 @@ tbody tr:hover td {
 
 /* Method columns and the footer. */
 
+/* Two method columns with a wide gutter. */
 .method-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -530,12 +578,14 @@ tbody tr:hover td {
     color: var(--text);
 }
 
+/* The formula reads in accent monospace. */
 .method-col code {
     font-family: var(--mono);
     font-size: 12.5px;
     color: var(--accent);
 }
 
+/* The footer line: centred, faint, small. */
 .foot {
     text-align: center;
     color: var(--faint);
@@ -543,6 +593,7 @@ tbody tr:hover td {
     padding-top: 8px;
 }
 
+/* The empty-board message: muted, centred, roomy. */
 .empty {
     color: var(--muted);
     padding: 24px 0;

@@ -15,7 +15,7 @@
             <header class="masthead">
                 <div class="masthead-title">
                     <h1><span class="plain">TOKEN</span><span class="accent">RADAR</span></h1>
-                    <p class="tagline">Every protocol that records no token — ranked by what its launch would be worth.</p>
+                    <p class="tagline">Every protocol with no token on record — ranked by what launching one would be worth.</p>
                 </div>
                 <div class="masthead-meta">
                     <p class="snapline" id="snap"></p>
@@ -47,7 +47,14 @@
             <!-- How to read the board, in one paragraph. -->
             <section class="card explainer">
                 <h2>How to read this board</h2>
-                <p><strong>Implied value</strong> is the model's claim for what a protocol's token would be worth if its record stayed as it is — TVL × 0.25, the live market's median multiple, adjusted for 7-day growth, age and chain reach. It is <em>not</em> a prediction that a token will launch, or when. <strong>Launch odds</strong> come from the protocol's own category: the share of its peers that already record a token. <strong>Expected value</strong> is implied value × odds — the launch's value weighted by whether one ever happens. <strong>“Records no token”</strong> means DefiLlama's record carries no market cap, CoinGecko id or symbol — never that the protocol has none. Wrapped, staked and bridged products are <strong>not ranked</strong> at all: their token already trades in another form, so they sit in the “Not ranked” list below instead of at the top of the board. The board accounts for all <span id="accountTotal">758</span> protocols in the snapshot: <span id="accountBoard">203</span> ranked here, <span id="accountLive">416</span> already trading below, <span id="accountExcluded">139</span> not ranked, each with its reason. Click any row for its detail view and farm plan.</p>
+                <p><strong>Implied value</strong> is what the model says a protocol's token would be worth if its record stayed as it is — TVL × 0.25, the live market's median multiple, adjusted for 7-day growth, age and chain reach.
+                It is <em>not</em> a prediction that a token will launch, or when.
+                <strong>Launch odds</strong> come from the protocol's own category: the share of its peers that already record a token.
+                <strong>Expected value</strong> is implied value × odds — the launch's value weighted by whether one ever happens.
+                <strong>“Records no token”</strong> means DefiLlama's record carries no market cap, CoinGecko id or symbol — never that the protocol has none.
+                Wrapped, staked and bridged products are <strong>not ranked</strong> at all: their token already trades in another form, so they sit in the “Not ranked” list below instead of at the top of the board.
+                The board accounts for all <span id="accountTotal">758</span> protocols in the snapshot: <span id="accountBoard">203</span> ranked here, <span id="accountLive">416</span> already trading below, <span id="accountExcluded">139</span> not ranked, each with its reason.
+                Click any row for its detail view and farm plan.</p>
             </section>
 
             <!-- Filters: search, category, chain, minimum TVL, watchlist, sort. -->
@@ -138,7 +145,9 @@
             <!-- The live set: every protocol that already records a token. -->
             <section class="card live-card">
                 <h2>Already trading — the live set</h2>
-                <p class="section-intro">These protocols already record a token, so the board shows the market's own value for them instead of a model's — all <span id="liveTotal">416</span> of them, including exchange tokens. They are the comparison set: a pre-token protocol's implied value is only interesting next to what live tokens actually fetch. A row with no market cap records a token id or symbol but no market cap in the snapshot, so its ratio reads “—”.</p>
+                <p class="section-intro">These protocols already record a token, so the board shows the market's own value for them instead of a model's — all <span id="liveTotal">416</span> of them, including exchange tokens.
+                They are the comparison set: a pre-token protocol's implied value is only interesting next to what live tokens actually fetch.
+                A row with no market cap records a token id or symbol but no market cap in the snapshot, so its ratio reads “—”.</p>
                 <table class="live">
                     <thead>
                         <tr>
@@ -158,7 +167,8 @@
             <!-- The not-ranked list: pre-token, each with its reason. -->
             <section class="card excluded-card">
                 <h2>Not ranked — pre-token protocols, each with its reason</h2>
-                <p class="section-intro">These protocols record no token of their own, but each one fails the board's test for a standalone launch candidate: a wrapped, staked or bridged product of a token that already trades; a centralised exchange; or a versioned pool of another protocol. They are listed here, by TVL, with the reason each one is left out — so nothing is hidden.</p>
+                <p class="section-intro">These protocols record no token of their own, but each one fails the board's test for a standalone launch candidate: a wrapped, staked or bridged product of a token that already trades; a centralised exchange; or a versioned pool of another protocol.
+                They are listed here, by TVL, with the reason each one is left out — so nothing is hidden.</p>
                 <table class="excluded">
                     <thead>
                         <tr>
@@ -176,7 +186,8 @@
             <!-- Model sandbox: four sliders, top 10 re-ranks. -->
             <section class="card sandbox-card">
                 <h2>Model sandbox — change the model, watch the top 10 move</h2>
-                <p class="section-intro">The same arithmetic as the board, recomputed in your browser from the snapshot figures. Nothing here is a separate model: move a slider and the top 10 re-ranks by the new constants.</p>
+                <p class="section-intro">The same arithmetic as the board, recomputed in your browser from the snapshot figures.
+                Nothing here is a separate model: move a slider and the top 10 re-ranks by the new constants.</p>
                 <div class="sandbox-grid">
                     <div class="sliders">
                         <label class="slider-row">
@@ -237,15 +248,31 @@
                 <h2>Method &amp; limits</h2>
                 <div class="method-grid">
                     <div class="method-col">
-                        <p><strong>Formula (model radar-6).</strong> <code>implied = TVL × 0.25 × growth × maturity × chains</code>, where growth clamps the 7-day TVL change to [-50%, 50%] and weights it 0.7; maturity runs 0.5 – 1.0 over 2.0 years of listing age (unknown age counts as 365 days); and chains add 0.03 each up to 5 chains. Wrapped / staked / bridged products are not ranked at all: their token already trades in another form, so no discount can make them launch candidates — they are listed, with the reason, in the “Not ranked” section instead.</p>
-                        <p><strong>Calibration.</strong> The base multiple is not asserted: it is the live market's own pricing, recomputed from this snapshot — the median market-cap-to-TVL ratio across the 119 live-token protocols that carry both figures is 0.25×, so a launch is priced at 0.25× TVL, the same multiple live tokens actually trade at. The mean is useless here (a few tokens trade at hundreds of times TVL); the median is the market. And one week is a momentum signal, not a valuation event: the growth clamp stops at +50%, so the snapshot's largest 7-day print (+4,448%) can add at most +35% to a protocol instead of doubling it.</p>
+                        <p><strong>Formula (model radar-6).</strong> <code>implied = TVL × 0.25 × growth × maturity × chains</code>, where growth clamps the 7-day TVL change to [-50%, 50%] and weights it 0.7; maturity runs 0.5 – 1.0 over 2.0 years of listing age (unknown age counts as 365 days); and chains add 0.03 each up to 5 chains.
+                        Wrapped / staked / bridged products are not ranked at all: their token already trades in another form, so no discount can make them launch candidates — they are listed, with the reason, in the “Not ranked” section instead.</p>
+                        <p><strong>Calibration.</strong> The base multiple is not asserted: it is the live market's own pricing, recomputed from this snapshot — the median market-cap-to-TVL ratio across the 119 live-token protocols that carry both figures is 0.25×, so a launch is priced at 0.25× TVL, the same multiple live tokens actually trade at.
+                        The mean is useless here (a few tokens trade at hundreds of times TVL); the median is the market.
+                        And one week is a momentum signal, not a valuation event: the growth clamp stops at +50%, so the snapshot's largest 7-day print (+4,448%) can add at most +35% to a protocol instead of doubling it.</p>
                     </div>
                     <div class="method-col">
-                        <p><strong>Coverage.</strong> The board ranks every protocol on the snapshot watchlist (<span id="covWatch">40</span>) plus every other rankable pre-token protocol below the floor (<span id="covEarly">163</span> early rows) — <span id="covBoard">203</span> rows. The live set carries all <span id="covLive">416</span> protocols that already record a token, and the Not ranked list carries all <span id="covExcluded">139</span> pre-token protocols the board leaves out, each with its reason. <span id="covBoard2">203</span> + <span id="covLive2">416</span> + <span id="covExcluded2">139</span> = <span id="covTotal">758</span>: every protocol in the snapshot is accounted for. Rankable means: the record carries no token (no market cap, no CoinGecko id, no symbol), not a CEX and not a versioned pool. Live-token protocols are never ranked — they sit in the live set below.</p>
-                        <p><strong>Launch odds.</strong> Each row's odds come from its own category's peer record: the share of that category's protocols that already record a token. Across the whole snapshot <span id="oddsCounts">416 of 758</span> protocols record a token, so the global odds are <span id="oddsGlobal">54.9%</span>; a category with fewer than 10 protocols is too small a peer group to read odds off, so it falls back to that global share — <span id="oddsFallback">38</span> of the 203 rows do. Expected value is implied value × odds, and the farm verdict divides it by the plan's active hours.</p>
-                        <p><strong>Held-out validation.</strong> The calibration is tested held-out, twice: the 119 live protocols are split in two by slug; the median multiple fitted on one half predicts the other half's market caps from TVL alone with a median error of <span id="valBaseA">90.1%</span> one way (fitted multiple <span id="valMedA">0.29</span>) and <span id="valBaseB">90.9%</span> the other (fitted multiple <span id="valMedB">0.25</span>) — the multiple is a market anchor for a ranking, not a precise price. Noise control: with the real 7-day growth the held-out error is <span id="valRealA">86.8%</span> and <span id="valRealB">86.8%</span>; with the growth shuffled inside the test half it is <span id="valShufA">87.2%</span> and <span id="valShufB">86.0%</span> — shuffled growth predicts about as well as real growth, so the growth term carries no signal of its own and stays clamped to ±50% and weighted 0.7. These are the numbers this build's run produced, not claims.</p>
-                        <p><strong>Farm plans.</strong> Each row carries six steps derived from its own record — category decides the action, TVL decides the capital ($50–$300), age decides the hold (30–90 days) — with a cost and a time on every step. The weekly step is written for the protocol's own category, and the hold step says what the protocol's own 7-day TVL move means for staying in. The page regenerates them from the same derivation main.ts writes to board.json. The verdict under each plan totals the cost (capital plus all gas) and the active hours (setup plus weekly touches; passive hold days are not counted) and divides the expected value by those hours.</p>
-                        <p><strong>Limits.</strong> Implied value is the entry's own claim from the snapshot's figures, never make.fun's. A protocol that “records no token” may still have one its DefiLlama record does not carry. Nothing here predicts whether or when a token launches, and no step is financial advice.</p>
+                        <p><strong>Coverage.</strong> The board ranks every protocol on the snapshot watchlist (<span id="covWatch">40</span>) plus every other rankable pre-token protocol below the floor (<span id="covEarly">163</span> early rows) — <span id="covBoard">203</span> rows.
+                        The live set carries all <span id="covLive">416</span> protocols that already record a token, and the Not ranked list carries all <span id="covExcluded">139</span> pre-token protocols the board leaves out, each with its reason.
+                        <span id="covBoard2">203</span> + <span id="covLive2">416</span> + <span id="covExcluded2">139</span> = <span id="covTotal">758</span>: every protocol in the snapshot is accounted for.
+                        Rankable means: the record carries no token (no market cap, no CoinGecko id, no symbol), not a CEX and not a versioned pool.
+                        Live-token protocols are never ranked — they sit in the live set below.</p>
+                        <p><strong>Launch odds.</strong> Each row's odds come from its own category's peer record: the share of that category's protocols that already record a token.
+                        Across the whole snapshot <span id="oddsCounts">416 of 758</span> protocols record a token, so the global odds are <span id="oddsGlobal">54.9%</span>; a category with fewer than 10 protocols is too small a peer group to read odds off, so it falls back to that global share — <span id="oddsFallback">38</span> of the 203 rows do.
+                        Expected value is implied value × odds, and the farm verdict divides it by the plan's active hours.</p>
+                        <p><strong>Held-out validation.</strong> The calibration is tested held-out, twice: the 119 live protocols are split in two by slug; the median multiple fitted on one half predicts the other half's market caps from TVL alone with a median error of <span id="valBaseA">90.1%</span> one way (fitted multiple <span id="valMedA">0.29</span>) and <span id="valBaseB">90.9%</span> the other (fitted multiple <span id="valMedB">0.25</span>) — the multiple is a market anchor for a ranking, not a precise price.
+                        Noise control: with the real 7-day growth the held-out error is <span id="valRealA">86.8%</span> and <span id="valRealB">86.8%</span>; with the growth shuffled inside the test half it is <span id="valShufA">87.2%</span> and <span id="valShufB">86.0%</span> — shuffled growth predicts about as well as real growth, so the growth term carries no signal of its own and stays clamped to ±50% and weighted 0.7.
+                        These are the numbers this build's run produced, not claims.</p>
+                        <p><strong>Farm plans.</strong> Each row carries six steps derived from its own record — category decides the action, TVL decides the capital ($50–$300), age decides the hold (30–90 days) — with a cost and a time on every step.
+                        The weekly step is written for the protocol's own category, and the hold step says what the protocol's own 7-day TVL move means for staying in.
+                        The page regenerates them from the same derivation main.ts writes to board.json.
+                        The verdict under each plan totals the cost (capital plus all gas) and the active hours (setup plus weekly touches; passive hold days are not counted) and divides the expected value by those hours.</p>
+                        <p><strong>Limits.</strong> Implied value is the entry's own claim from the snapshot's figures, never make.fun's.
+                        A protocol that “records no token” may still have one its DefiLlama record does not carry.
+                        Nothing here predicts whether or when a token launches, and no step is financial advice.</p>
                     </div>
                 </div>
             </section>
