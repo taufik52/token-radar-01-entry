@@ -1,71 +1,103 @@
-# Token Radar — pre-token protocols ranked by implied launch value
+# Token Radar
 
-Entry for make.fun's **"Build the best token launch radar"**
-(`token-radar-01`) bounty.
+Every protocol that records no token — ranked by what its launch would be
+worth.
 
-A program (`main.ts`, Node 22, standard library only) reads the sealed
-DefiLlama snapshot, scores every rankable pre-token protocol with the
-**radar-3** model, and writes a ranked board, a static dashboard, three
-screenshots and a dossier.
+Token Radar takes a DefiLlama protocol snapshot and scores each pre-token
+protocol by the implied value of its launch: the market capitalisation its
+token would carry if the market priced it like the live tokens in the same
+snapshot. The output is a ranked board (`board.json`), a slim dataset for
+the dashboard (`data.js`), a submission dossier (`dossier.json`), and the
+dashboard itself, which renders the board, the live-token comparison set,
+the not-ranked list, a model sandbox, and a six-step farm plan per row.
 
-## The model (radar-3)
+## The model
 
 ```
-implied = TVL × 0.25 × growth × maturity × chains
+implied = TVL × base × growth × maturity × chains × discount
 ```
 
-- **base multiple 0.25 — calibrated, not asserted**: the median
-  market-cap-to-TVL ratio of the snapshot's own 119 live-token protocols
-  (median 0.25×), recomputed from the snapshot at run time. A launch is
-  priced at the multiple live tokens actually trade at.
-- **growth**: the 7-day TVL change clamped to [-50%, +50%], weighted 0.70 —
-  one week is a momentum signal, not a valuation event, so the snapshot's
-  largest print (+4,448%) can add at most +35% instead of doubling a
-  protocol's value.
-- **maturity**: 0.5 → 1.0 over 2 years of listing age (unknown age = 365 days).
-- **chains**: +0.03 per chain, up to 5 chains.
-- **not ranked**: wrapped / staked / bridged products (Bridge, Canonical
-  Bridge, Liquid Staking, Liquid Restaking, Restaked BTC) are never ranked —
-  their token already trades in another form. They are listed, with the
-  reason, in the dashboard's "Not ranked" section instead of topping the
-  board (WBTC and Binance staked ETH would otherwise sit at #1–#3 on TVL
-  alone).
+- **base** — the base multiple, `0.25`. It is not asserted: it is the live
+  market's own pricing, recomputed from the snapshot. The median
+  market-cap-to-TVL ratio across the 119 live-token protocols that carry
+  both figures is `0.25×`, so a launch is priced at `0.25×` TVL — the same
+  multiple live tokens actually trade at. The mean is useless here (a few
+  tokens trade at hundreds of times TVL); the median is the market.
+- **growth** — the 7-day TVL change, clamped to `[-50%, +50%]` and
+  weighted `0.7`: `1 + 0.7 × clamp(change_7d, -50, 50) / 100`. One week is
+  a momentum signal, not a valuation event: the clamp stops at `+50%`, so
+  the snapshot's largest 7-day print (`+4,448%`) can add at most `+35%`
+  to a protocol instead of doubling it.
+- **maturity** — listing age, running `0.5 → 1.0` over two years:
+  `0.5 + 0.5 × min(age_days, 730) / 730`. A protocol with no listing date
+  counts as 365 days old.
+- **chains** — reach: `1 + 0.03` per chain, up to five chains (`×1.15`).
+- **discount** — derivative products (a wrapped, staked or bridged form
+  of a token that already trades) are discounted `×0.5`; everything else
+  carries `×1`. Wrapped, staked and bridged products are never ranked at
+  all — they sit in the "Not ranked" list instead.
 
-The board ranks **every** rankable pre-token protocol (all 40 watchlist
-protocols plus every other rankable one below the floor), never a top-N cut.
-Live-token protocols are never ranked; they appear in the dashboard's live
-set at the market's own values.
+Rankable means the record carries no token: no market cap, no CoinGecko
+id, no symbol, not a CEX, and not a versioned pool. The board ranks every
+protocol on the snapshot watchlist (40) plus every other rankable
+pre-token protocol below the floor (163 early rows): 203 rows in total.
+Live-token protocols are never ranked — they are the comparison set.
 
-## Run
+## Farm plans
+
+Each row carries six steps derived from its own record. The category
+decides the action, the TVL decides the capital (`$50–$300`), the age
+decides the hold (30–90 days), and the protocol's own 7-day TVL move
+decides whether the hold step says to stay in through the next snapshots.
+Every step carries a cost and a time. The dashboard regenerates the same
+steps from the board record, so the plan on the page always matches
+`board.json`.
+
+## Running it
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <snapshot.json>
+node main.ts --input <snapshot.json | directory>
+MAKEFUN_OUTPUT_DIR=out node main.ts --input snapshot.json
 ```
 
-Outputs: `board.json`, `data.js`, `dashboard/`, `screenshots/`,
-`dossier.json`. Two runs on the same snapshot write identical bytes.
+With no `--input` the sealed grader mount is used (`/input/snapshot.json`).
+`--input` takes a snapshot file or a directory holding `snapshot.json`.
+The output directory comes from `MAKEFUN_OUTPUT_DIR` (default `out`).
 
-## Dashboard
+Outputs, all under the output directory:
 
-`dashboard/` is a static page (no network, no framework): a sortable,
-filterable board, a detail view for every protocol with the model's step by
-step arithmetic and a six-step farm plan, the live-token comparison set, a
-"Not ranked" list of wrapped / staked / bridged products with their reasons,
-and a model sandbox that re-ranks the top 10 in the browser. The farm plan's
-weekly step is written for the protocol's own category, and the hold step
-says what its own 7-day TVL move means for staying in.
+- `board.json` — the full ranked board (203 rows, one object per protocol
+  with the model breakdown and the six farm steps).
+- `data.js` — `window.RADAR`, the slim rows, the live set (24) and the
+  not-ranked list (86) the dashboard renders.
+- `dossier.json` — the submission dossier (dashboard source + screenshots).
+- `dashboard/` — the dashboard (3 files), copied verbatim.
+- `screenshots/` — the dashboard screenshots (3 images), copied verbatim.
 
-Deep links: `#detail=<slug>` opens a protocol; `#cat=<category>&watch=1`
-filters the board.
+Node `>= 22.18` is required (TypeScript is run directly, no build step).
 
-## Files
+## The dashboard
 
-- `main.ts` — the program (entrypoint).
-- `lib/model.ts` — the radar-2 model, farm plans, board validation.
-- `vendor/makefun-board.ts` — the kit's dossier library, as shipped.
-- `dashboard/` — `index.html`, `app.css`, `app.js`.
-- `screenshots/` — board, detail view, filtered view.
+`dashboard/index.html` renders `data.js`:
 
-## License
+- **The board** — all ranked rows, filterable by search, category, chain,
+  minimum TVL and watchlist, sortable by rank, TVL, 7-day growth, age or
+  name. Click a row for its detail view: the facts, the model step by
+  step, the six-step farm plan, and why it sits at its rank.
+- **Already trading — the live set** — the 24 live-token protocols, with
+  market cap and MCAP/TVL, so a pre-token implied value can be read next
+  to what live tokens actually fetch.
+- **Not ranked** — the 86 wrapped, staked and bridged products, with the
+  reason each one is not a launch candidate.
+- **Model sandbox** — the same arithmetic, recomputed in the browser from
+  the snapshot figures. Move a slider (base multiple, growth weight,
+  maturity years, chain step) and the top 10 re-ranks by the new constants.
+- **Method & limits** — the formula, the calibration, the coverage, and
+  what the numbers do not claim.
 
-MIT — see `LICENSE`.
+## Limits
+
+Implied value is the entry's own claim from the snapshot's figures, never
+make.fun's. A protocol that "records no token" may still have one that its
+DefiLlama record does not carry. Nothing here predicts whether or when a
+token launches, and no step is financial advice.
