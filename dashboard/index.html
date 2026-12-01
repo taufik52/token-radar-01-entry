@@ -1,214 +1,258 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Token Radar — pre-token protocols ranked by implied launch value</title>
-  <link rel="stylesheet" href="app.css">
-  <script src="../data.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <main class="page">
-    <header class="masthead">
-      <div class="masthead-title">
-        <h1><span class="plain">TOKEN</span><span class="accent">RADAR</span></h1>
-        <p class="tagline">Every protocol that records no token — ranked by what its launch would be worth.</p>
-      </div>
-      <div class="masthead-meta">
-        <p id="snap" class="snapline"></p>
-        <p><span id="pill" class="pill"></span></p>
-      </div>
-    </header>
-    <hr class="rule">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Token Radar — pre-token protocols ranked by implied launch value</title>
+        <link rel="stylesheet" href="app.css">
+        <!-- data.js is written by main.ts next to this dashboard: window.RADAR. -->
+        <script src="../data.js" defer></script>
+        <script src="app.js" defer></script>
+    </head>
+    <body>
+        <main class="page">
+            <!-- Masthead: title and tagline on the left, snapshot line and model pill on the right. -->
+            <header class="masthead">
+                <div class="masthead-title">
+                    <h1><span class="plain">TOKEN</span><span class="accent">RADAR</span></h1>
+                    <p class="tagline">Every protocol that records no token — ranked by what its launch would be worth.</p>
+                </div>
+                <div class="masthead-meta">
+                    <p class="snapline" id="snap"></p>
+                    <p><span class="pill" id="pill"></span></p>
+                </div>
+            </header>
+            <hr class="rule">
 
-    <section class="stats" aria-label="Board summary">
-      <div class="stat">
-        <div class="stat-value" id="statTopValue">—</div>
-        <div class="stat-note" id="statTopNote">Top implied value</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="statAccountedValue">—</div>
-        <div class="stat-note" id="statAccountedNote">Protocols accounted for</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="statEvValue">—</div>
-        <div class="stat-note" id="statEvNote">Median expected value</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="statOddsValue">—</div>
-        <div class="stat-note" id="statOddsNote">Median launch odds</div>
-      </div>
-    </section>
+            <!-- Four headline numbers, filled in by app.js. -->
+            <section class="stats" aria-label="Board summary">
+                <div class="stat">
+                    <div class="stat-value" id="statTopValue">—</div>
+                    <div class="stat-note" id="statTopNote">Top implied value</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="statAccountedValue">—</div>
+                    <div class="stat-note" id="statAccountedNote">Protocols accounted for</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="statEvValue">—</div>
+                    <div class="stat-note" id="statEvNote">Median expected value</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="statOddsValue">—</div>
+                    <div class="stat-note" id="statOddsNote">Median launch odds</div>
+                </div>
+            </section>
 
-    <section class="card explainer">
-      <h2>How to read this board</h2>
-      <p><strong>Implied value</strong> is the model's claim for what a protocol's token would be worth if its record stayed as it is — TVL × 0.25, the live market's median multiple, adjusted for 7-day growth, age and chain reach. It is <em>not</em> a prediction that a token will launch, or when. <strong>Launch odds</strong> come from the protocol's own category: the share of its peers that already record a token. <strong>Expected value</strong> is implied value × odds — the launch's value weighted by whether one ever happens. <strong>“Records no token”</strong> means DefiLlama's record carries no market cap, CoinGecko id or symbol — never that the protocol has none. Wrapped, staked and bridged products are <strong>not ranked</strong> at all: their token already trades in another form, so they sit in the “Not ranked” list below instead of at the top of the board. The board accounts for all <span id="accountTotal">758</span> protocols in the snapshot: <span id="accountBoard">203</span> ranked here, <span id="accountLive">416</span> already trading below, <span id="accountExcluded">139</span> not ranked, each with its reason. Click any row for its detail view and farm plan.</p>
-    </section>
+            <!-- How to read the board, in one paragraph. -->
+            <section class="card explainer">
+                <h2>How to read this board</h2>
+                <p><strong>Implied value</strong> is the model's claim for what a protocol's token would be worth if its record stayed as it is — TVL × 0.25, the live market's median multiple, adjusted for 7-day growth, age and chain reach. It is <em>not</em> a prediction that a token will launch, or when. <strong>Launch odds</strong> come from the protocol's own category: the share of its peers that already record a token. <strong>Expected value</strong> is implied value × odds — the launch's value weighted by whether one ever happens. <strong>“Records no token”</strong> means DefiLlama's record carries no market cap, CoinGecko id or symbol — never that the protocol has none. Wrapped, staked and bridged products are <strong>not ranked</strong> at all: their token already trades in another form, so they sit in the “Not ranked” list below instead of at the top of the board. The board accounts for all <span id="accountTotal">758</span> protocols in the snapshot: <span id="accountBoard">203</span> ranked here, <span id="accountLive">416</span> already trading below, <span id="accountExcluded">139</span> not ranked, each with its reason. Click any row for its detail view and farm plan.</p>
+            </section>
 
-    <section class="card filters" aria-label="Board filters">
-      <div class="filter-grid">
-        <label class="field">
-          <span class="field-label">Search</span>
-          <input type="search" id="q" placeholder="name or slug…" autocomplete="off">
-        </label>
-        <label class="field">
-          <span class="field-label">Category</span>
-          <select id="cat">
-            <option value="">All categories</option>
-          </select>
-        </label>
-        <label class="field">
-          <span class="field-label">Chain</span>
-          <select id="chain">
-            <option value="">All chains</option>
-          </select>
-        </label>
-        <label class="field">
-          <span class="field-label">Min TVL</span>
-          <select id="minTvl">
-            <option value="0">Any</option>
-            <option value="5000000">$5M+</option>
-            <option value="50000000" selected>$50M+ (watchlist floor)</option>
-            <option value="500000000">$500M+</option>
-            <option value="1000000000">$1B+</option>
-          </select>
-        </label>
-        <label class="field check-field">
-          <input type="checkbox" id="watchOnly">
-          <span>Watchlist only</span>
-        </label>
-        <label class="field">
-          <span class="field-label">Sort by</span>
-          <select id="sort">
-            <option value="rank">Rank (implied value)</option>
-            <option value="ev">Expected value</option>
-            <option value="odds">Launch odds</option>
-            <option value="tvl">TVL</option>
-            <option value="growth">7-day growth</option>
-            <option value="age">Age</option>
-            <option value="name">Name A–Z</option>
-          </select>
-        </label>
-      </div>
-    </section>
+            <!-- Filters: search, category, chain, minimum TVL, watchlist, sort. -->
+            <section class="card filters" aria-label="Board filters">
+                <div class="filter-grid">
+                    <label class="field">
+                        <span class="field-label">Search</span>
+                        <input
+                            type="search"
+                            id="q"
+                            placeholder="name or slug…"
+                            autocomplete="off"
+                        >
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Category</span>
+                        <select id="cat">
+                            <option value="">All categories</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Chain</span>
+                        <select id="chain">
+                            <option value="">All chains</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Min TVL</span>
+                        <select id="minTvl">
+                            <option value="0">Any</option>
+                            <option value="5000000">$5M+</option>
+                            <option value="50000000" selected>$50M+ (watchlist floor)</option>
+                            <option value="500000000">$500M+</option>
+                            <option value="1000000000">$1B+</option>
+                        </select>
+                    </label>
+                    <label class="field check-field">
+                        <input type="checkbox" id="watchOnly">
+                        <span>Watchlist only</span>
+                    </label>
+                    <label class="field">
+                        <span class="field-label">Sort by</span>
+                        <select id="sort">
+                            <option value="rank">Rank (implied value)</option>
+                            <option value="ev">Expected value</option>
+                            <option value="odds">Launch odds</option>
+                            <option value="tvl">TVL</option>
+                            <option value="growth">7-day growth</option>
+                            <option value="age">Age</option>
+                            <option value="name">Name A–Z</option>
+                        </select>
+                    </label>
+                </div>
+            </section>
 
-    <section class="card board-card">
-      <div class="section-head">
-        <h2>The board</h2>
-        <p id="boardCount" class="count"></p>
-      </div>
-      <table class="board">
-        <thead>
-          <tr>
-            <th class="num">#</th>
-            <th>Protocol</th>
-            <th>Category</th>
-            <th>Chains</th>
-            <th class="num">TVL</th>
-            <th class="num">7d</th>
-            <th class="num">Age</th>
-            <th class="num">Odds</th>
-            <th class="num">Expected value</th>
-            <th class="num">Implied value</th>
-          </tr>
-        </thead>
-        <tbody id="boardBody"></tbody>
-      </table>
-      <p id="boardNote" class="table-note"></p>
-    </section>
+            <!-- The ranked board itself. -->
+            <section class="card board-card">
+                <div class="section-head">
+                    <h2>The board</h2>
+                    <p class="count" id="boardCount"></p>
+                </div>
+                <table class="board">
+                    <thead>
+                        <tr>
+                            <th class="num">#</th>
+                            <th>Protocol</th>
+                            <th>Category</th>
+                            <th>Chains</th>
+                            <th class="num">TVL</th>
+                            <th class="num">7d</th>
+                            <th class="num">Age</th>
+                            <th class="num">Odds</th>
+                            <th class="num">Expected value</th>
+                            <th class="num">Implied value</th>
+                        </tr>
+                    </thead>
+                    <tbody id="boardBody"></tbody>
+                </table>
+                <p class="table-note" id="boardNote"></p>
+            </section>
 
-    <section id="detail" class="detail-section" hidden>
-      <h2>Protocol detail</h2>
-      <div id="detailCard" class="card detail-card"></div>
-    </section>
+            <!-- Per-protocol detail, opened by clicking a row. -->
+            <section class="detail-section" id="detail" hidden>
+                <h2>Protocol detail</h2>
+                <div class="card detail-card" id="detailCard"></div>
+            </section>
 
-    <section class="card live-card">
-      <h2>Already trading — the live set</h2>
-      <p class="section-intro">These protocols already record a token, so the board shows the market's own value for them instead of a model's — all <span id="liveTotal">416</span> of them, including exchange tokens. They are the comparison set: a pre-token protocol's implied value is only interesting next to what live tokens actually fetch. A row with no market cap records a token id or symbol but no market cap in the snapshot, so its ratio reads “—”.</p>
-      <table class="live">
-        <thead>
-          <tr>
-            <th>Protocol</th>
-            <th>Category</th>
-            <th class="num">TVL</th>
-            <th class="num">Market cap</th>
-            <th class="num">MCAP / TVL</th>
-            <th class="num">7d</th>
-          </tr>
-        </thead>
-        <tbody id="liveBody"></tbody>
-      </table>
-      <p id="liveCount" class="table-note"></p>
-    </section>
+            <!-- The live set: every protocol that already records a token. -->
+            <section class="card live-card">
+                <h2>Already trading — the live set</h2>
+                <p class="section-intro">These protocols already record a token, so the board shows the market's own value for them instead of a model's — all <span id="liveTotal">416</span> of them, including exchange tokens. They are the comparison set: a pre-token protocol's implied value is only interesting next to what live tokens actually fetch. A row with no market cap records a token id or symbol but no market cap in the snapshot, so its ratio reads “—”.</p>
+                <table class="live">
+                    <thead>
+                        <tr>
+                            <th>Protocol</th>
+                            <th>Category</th>
+                            <th class="num">TVL</th>
+                            <th class="num">Market cap</th>
+                            <th class="num">MCAP / TVL</th>
+                            <th class="num">7d</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liveBody"></tbody>
+                </table>
+                <p class="table-note" id="liveCount"></p>
+            </section>
 
-    <section class="card excluded-card">
-      <h2>Not ranked — pre-token protocols, each with its reason</h2>
-      <p class="section-intro">These protocols record no token of their own, but each one fails the board's test for a standalone launch candidate: a wrapped, staked or bridged product of a token that already trades; a centralised exchange; or a versioned pool of another protocol. They are listed here, by TVL, with the reason each one is left out — so nothing is hidden.</p>
-      <table class="excluded">
-        <thead>
-          <tr>
-            <th>Protocol</th>
-            <th>Category</th>
-            <th class="num">TVL</th>
-            <th>Why not ranked</th>
-          </tr>
-        </thead>
-        <tbody id="excludedBody"></tbody>
-      </table>
-      <p id="excludedCount" class="table-note"></p>
-    </section>
+            <!-- The not-ranked list: pre-token, each with its reason. -->
+            <section class="card excluded-card">
+                <h2>Not ranked — pre-token protocols, each with its reason</h2>
+                <p class="section-intro">These protocols record no token of their own, but each one fails the board's test for a standalone launch candidate: a wrapped, staked or bridged product of a token that already trades; a centralised exchange; or a versioned pool of another protocol. They are listed here, by TVL, with the reason each one is left out — so nothing is hidden.</p>
+                <table class="excluded">
+                    <thead>
+                        <tr>
+                            <th>Protocol</th>
+                            <th>Category</th>
+                            <th class="num">TVL</th>
+                            <th>Why not ranked</th>
+                        </tr>
+                    </thead>
+                    <tbody id="excludedBody"></tbody>
+                </table>
+                <p class="table-note" id="excludedCount"></p>
+            </section>
 
-    <section class="card sandbox-card">
-      <h2>Model sandbox — change the model, watch the top 10 move</h2>
-      <p class="section-intro">The same arithmetic as the board, recomputed in your browser from the snapshot figures. Nothing here is a separate model: move a slider and the top 10 re-ranks by the new constants.</p>
-      <div class="sandbox-grid">
-        <div class="sliders">
-          <label class="slider-row">
-            <span class="slider-label">Base multiple</span>
-            <span class="slider-value" id="sBaseVal">0.25</span>
-            <input type="range" id="sBase" min="0.05" max="1" step="0.05" value="0.25">
-          </label>
-          <label class="slider-row">
-            <span class="slider-label">Growth weight</span>
-            <span class="slider-value" id="sGrowthVal">0.70</span>
-            <input type="range" id="sGrowth" min="0" max="1.5" step="0.1" value="0.7">
-          </label>
-          <label class="slider-row">
-            <span class="slider-label">Maturity years</span>
-            <span class="slider-value" id="sMatVal">2.0</span>
-            <input type="range" id="sMat" min="0.5" max="5" step="0.5" value="2">
-          </label>
-          <label class="slider-row">
-            <span class="slider-label">Chain step</span>
-            <span class="slider-value" id="sChainVal">0.03</span>
-            <input type="range" id="sChain" min="0" max="0.1" step="0.01" value="0.03">
-          </label>
-        </div>
-        <ol id="sandboxTop" class="sandbox-top"></ol>
-      </div>
-    </section>
+            <!-- Model sandbox: four sliders, top 10 re-ranks. -->
+            <section class="card sandbox-card">
+                <h2>Model sandbox — change the model, watch the top 10 move</h2>
+                <p class="section-intro">The same arithmetic as the board, recomputed in your browser from the snapshot figures. Nothing here is a separate model: move a slider and the top 10 re-ranks by the new constants.</p>
+                <div class="sandbox-grid">
+                    <div class="sliders">
+                        <label class="slider-row">
+                            <span class="slider-label">Base multiple</span>
+                            <span class="slider-value" id="sBaseVal">0.25</span>
+                            <input
+                                type="range"
+                                id="sBase"
+                                min="0.05"
+                                max="1"
+                                step="0.05"
+                                value="0.25"
+                            >
+                        </label>
+                        <label class="slider-row">
+                            <span class="slider-label">Growth weight</span>
+                            <span class="slider-value" id="sGrowthVal">0.70</span>
+                            <input
+                                type="range"
+                                id="sGrowth"
+                                min="0"
+                                max="1.5"
+                                step="0.1"
+                                value="0.7"
+                            >
+                        </label>
+                        <label class="slider-row">
+                            <span class="slider-label">Maturity years</span>
+                            <span class="slider-value" id="sMatVal">2.0</span>
+                            <input
+                                type="range"
+                                id="sMat"
+                                min="0.5"
+                                max="5"
+                                step="0.5"
+                                value="2"
+                            >
+                        </label>
+                        <label class="slider-row">
+                            <span class="slider-label">Chain step</span>
+                            <span class="slider-value" id="sChainVal">0.03</span>
+                            <input
+                                type="range"
+                                id="sChain"
+                                min="0"
+                                max="0.1"
+                                step="0.01"
+                                value="0.03"
+                            >
+                        </label>
+                    </div>
+                    <ol class="sandbox-top" id="sandboxTop"></ol>
+                </div>
+            </section>
 
-    <section class="card method-card">
-      <h2>Method &amp; limits</h2>
-      <div class="method-grid">
-        <div class="method-col">
-          <p><strong>Formula (model radar-5).</strong> <code>implied = TVL × 0.25 × growth × maturity × chains</code>, where growth clamps the 7-day TVL change to [-50%, 50%] and weights it 0.7; maturity runs 0.5 – 1.0 over 2.0 years of listing age (unknown age counts as 365 days); and chains add 0.03 each up to 5 chains. Wrapped / staked / bridged products are not ranked at all: their token already trades in another form, so no discount can make them launch candidates — they are listed, with the reason, in the “Not ranked” section instead.</p>
-          <p><strong>Calibration.</strong> The base multiple is not asserted: it is the live market's own pricing, recomputed from this snapshot — the median market-cap-to-TVL ratio across the 119 live-token protocols that carry both figures is 0.25×, so a launch is priced at 0.25× TVL, the same multiple live tokens actually trade at. The mean is useless here (a few tokens trade at hundreds of times TVL); the median is the market. And one week is a momentum signal, not a valuation event: the growth clamp stops at +50%, so the snapshot's largest 7-day print (+4,448%) can add at most +35% to a protocol instead of doubling it.</p>
-        </div>
-        <div class="method-col">
-          <p><strong>Coverage.</strong> The board ranks every protocol on the snapshot watchlist (<span id="covWatch">40</span>) plus every other rankable pre-token protocol below the floor (<span id="covEarly">163</span> early rows) — <span id="covBoard">203</span> rows. The live set carries all <span id="covLive">416</span> protocols that already record a token, and the Not ranked list carries all <span id="covExcluded">139</span> pre-token protocols the board leaves out, each with its reason. <span id="covBoard2">203</span> + <span id="covLive2">416</span> + <span id="covExcluded2">139</span> = <span id="covTotal">758</span>: every protocol in the snapshot is accounted for. Rankable means: the record carries no token (no market cap, no CoinGecko id, no symbol), not a CEX and not a versioned pool. Live-token protocols are never ranked — they sit in the live set below.</p>
-          <p><strong>Launch odds.</strong> Each row's odds come from its own category's peer record: the share of that category's protocols that already record a token. Across the whole snapshot <span id="oddsCounts">416 of 758</span> protocols record a token, so the global odds are <span id="oddsGlobal">54.9%</span>; a category with fewer than 10 protocols is too small a peer group to read odds off, so it falls back to that global share — <span id="oddsFallback">38</span> of the 203 rows do. Expected value is implied value × odds, and the farm verdict divides it by the plan's active hours.</p>
-          <p><strong>Held-out validation.</strong> The calibration is tested held-out, twice: the 119 live protocols are split in two by slug; the median multiple fitted on one half predicts the other half's market caps from TVL alone with a median error of <span id="valBaseA">90.1%</span> one way (fitted multiple <span id="valMedA">0.29</span>) and <span id="valBaseB">90.9%</span> the other (fitted multiple <span id="valMedB">0.25</span>) — the multiple is a market anchor for a ranking, not a precise price. Noise control: with the real 7-day growth the held-out error is <span id="valRealA">86.8%</span> and <span id="valRealB">86.8%</span>; with the growth shuffled inside the test half it is <span id="valShufA">87.2%</span> and <span id="valShufB">86.0%</span> — shuffled growth predicts about as well as real growth, so the growth term carries no signal of its own and stays clamped to ±50% and weighted 0.7. These are the numbers this build's run produced, not claims.</p>
-          <p><strong>Farm plans.</strong> Each row carries six steps derived from its own record — category decides the action, TVL decides the capital ($50–$300), age decides the hold (30–90 days) — with a cost and a time on every step. The weekly step is written for the protocol's own category, and the hold step says what the protocol's own 7-day TVL move means for staying in. The page regenerates them from the same derivation main.ts writes to board.json. The verdict under each plan totals the cost (capital plus all gas) and the active hours (setup plus weekly touches; passive hold days are not counted) and divides the expected value by those hours.</p>
-          <p><strong>Limits.</strong> Implied value is the entry's own claim from the snapshot's figures, never make.fun's. A protocol that “records no token” may still have one its DefiLlama record does not carry. Nothing here predicts whether or when a token launches, and no step is financial advice.</p>
-        </div>
-      </div>
-    </section>
+            <!-- Method and limits: formula, calibration, coverage, odds, validation, farm plans. -->
+            <section class="card method-card">
+                <h2>Method &amp; limits</h2>
+                <div class="method-grid">
+                    <div class="method-col">
+                        <p><strong>Formula (model radar-6).</strong> <code>implied = TVL × 0.25 × growth × maturity × chains</code>, where growth clamps the 7-day TVL change to [-50%, 50%] and weights it 0.7; maturity runs 0.5 – 1.0 over 2.0 years of listing age (unknown age counts as 365 days); and chains add 0.03 each up to 5 chains. Wrapped / staked / bridged products are not ranked at all: their token already trades in another form, so no discount can make them launch candidates — they are listed, with the reason, in the “Not ranked” section instead.</p>
+                        <p><strong>Calibration.</strong> The base multiple is not asserted: it is the live market's own pricing, recomputed from this snapshot — the median market-cap-to-TVL ratio across the 119 live-token protocols that carry both figures is 0.25×, so a launch is priced at 0.25× TVL, the same multiple live tokens actually trade at. The mean is useless here (a few tokens trade at hundreds of times TVL); the median is the market. And one week is a momentum signal, not a valuation event: the growth clamp stops at +50%, so the snapshot's largest 7-day print (+4,448%) can add at most +35% to a protocol instead of doubling it.</p>
+                    </div>
+                    <div class="method-col">
+                        <p><strong>Coverage.</strong> The board ranks every protocol on the snapshot watchlist (<span id="covWatch">40</span>) plus every other rankable pre-token protocol below the floor (<span id="covEarly">163</span> early rows) — <span id="covBoard">203</span> rows. The live set carries all <span id="covLive">416</span> protocols that already record a token, and the Not ranked list carries all <span id="covExcluded">139</span> pre-token protocols the board leaves out, each with its reason. <span id="covBoard2">203</span> + <span id="covLive2">416</span> + <span id="covExcluded2">139</span> = <span id="covTotal">758</span>: every protocol in the snapshot is accounted for. Rankable means: the record carries no token (no market cap, no CoinGecko id, no symbol), not a CEX and not a versioned pool. Live-token protocols are never ranked — they sit in the live set below.</p>
+                        <p><strong>Launch odds.</strong> Each row's odds come from its own category's peer record: the share of that category's protocols that already record a token. Across the whole snapshot <span id="oddsCounts">416 of 758</span> protocols record a token, so the global odds are <span id="oddsGlobal">54.9%</span>; a category with fewer than 10 protocols is too small a peer group to read odds off, so it falls back to that global share — <span id="oddsFallback">38</span> of the 203 rows do. Expected value is implied value × odds, and the farm verdict divides it by the plan's active hours.</p>
+                        <p><strong>Held-out validation.</strong> The calibration is tested held-out, twice: the 119 live protocols are split in two by slug; the median multiple fitted on one half predicts the other half's market caps from TVL alone with a median error of <span id="valBaseA">90.1%</span> one way (fitted multiple <span id="valMedA">0.29</span>) and <span id="valBaseB">90.9%</span> the other (fitted multiple <span id="valMedB">0.25</span>) — the multiple is a market anchor for a ranking, not a precise price. Noise control: with the real 7-day growth the held-out error is <span id="valRealA">86.8%</span> and <span id="valRealB">86.8%</span>; with the growth shuffled inside the test half it is <span id="valShufA">87.2%</span> and <span id="valShufB">86.0%</span> — shuffled growth predicts about as well as real growth, so the growth term carries no signal of its own and stays clamped to ±50% and weighted 0.7. These are the numbers this build's run produced, not claims.</p>
+                        <p><strong>Farm plans.</strong> Each row carries six steps derived from its own record — category decides the action, TVL decides the capital ($50–$300), age decides the hold (30–90 days) — with a cost and a time on every step. The weekly step is written for the protocol's own category, and the hold step says what the protocol's own 7-day TVL move means for staying in. The page regenerates them from the same derivation main.ts writes to board.json. The verdict under each plan totals the cost (capital plus all gas) and the active hours (setup plus weekly touches; passive hold days are not counted) and divides the expected value by those hours.</p>
+                        <p><strong>Limits.</strong> Implied value is the entry's own claim from the snapshot's figures, never make.fun's. A protocol that “records no token” may still have one its DefiLlama record does not carry. Nothing here predicts whether or when a token launches, and no step is financial advice.</p>
+                    </div>
+                </div>
+            </section>
 
-    <footer class="foot">
-      <p id="foot"></p>
-    </footer>
-  </main>
-</body>
+            <footer class="foot">
+                <p id="foot"></p>
+            </footer>
+        </main>
+    </body>
 </html>

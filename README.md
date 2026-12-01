@@ -7,19 +7,19 @@
 Every protocol that records no token — ranked by what its launch would be
 worth.
 
-Token Radar takes a DefiLlama protocol snapshot and scores each pre-token
+Token Radar reads a DefiLlama protocol snapshot and prices each pre-token
 protocol by the implied value of its launch: the market capitalisation its
-token would carry if the market priced it like the live tokens in the same
-snapshot. Each row also carries launch odds from its own category's peer
-record, an expected value (implied value × odds), and a costed farm verdict
-(total cost and active hours, with expected value per active hour). The
-output is a ranked board (`board.json`), a slim dataset for the dashboard
-(`data.js`), a submission dossier (`dossier.json`), and the dashboard
-itself, which renders the board, the live-token comparison set, the
-not-ranked list, a model sandbox, and a six-step farm plan per row. The
-dashboard accounts for every one of the snapshot's 758 protocols: 203
-ranked, 416 already trading, 139 not ranked with the reason each one is
-left out.
+token would carry if the market priced it the way it prices the live tokens
+in the same snapshot. Every row also carries launch odds from its own
+category's peer record, an expected value (implied value × odds), and a
+costed farm verdict — total cost and active hours, with expected value per
+active hour. The build writes a ranked board (`board.json`), a slim dataset
+for the dashboard (`data.js`), a submission dossier (`dossier.json`), and
+the dashboard itself, which renders the board, the live-token comparison
+set, the not-ranked list, a model sandbox, and a six-step farm plan per
+row. The dashboard accounts for every one of the snapshot's 758 protocols:
+203 ranked, 416 already trading, 139 not ranked, each with the reason it
+is left out.
 
 ## The model
 
