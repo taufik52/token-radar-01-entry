@@ -19,7 +19,7 @@
   var RADAR = window.RADAR;
   if (!RADAR || !RADAR.rows) {
     document.getElementById("boardBody").innerHTML =
-      '<tr><td colspan="8" class="empty">Board data failed to load.</td></tr>';
+      '<tr><td colspan="10" class="empty">Board data failed to load.</td></tr>';
     return;
   }
 
@@ -49,6 +49,12 @@
   function signedPct(value) {
     if (value == null || !isFinite(value)) return "—";
     return (value >= 0 ? "+" : "") + value.toFixed(1) + "%";
+  }
+
+  // Launch odds as a percentage: 0.128 reads as 12.8%.
+  function pct(value) {
+    if (value == null || !isFinite(value)) return "—";
+    return (value * 100).toFixed(1) + "%";
   }
 
   // 543 days reads as 1.5y; anything under a year reads as days.
@@ -152,20 +158,59 @@
     var top = ROWS[0];
     el("statTopValue").textContent = money(top.implied_value_usd);
     el("statTopNote").textContent = "Top implied value — " + top.name;
-    el("statRankedValue").textContent = String(ROWS.length);
-    el("statRankedNote").textContent =
-      "Protocols ranked · " + RADAR.watchlist_size + " on the watchlist";
-    el("statExcludedValue").textContent = String(EXCLUDED.length);
-    el("statExcludedNote").textContent =
-      "Not ranked: wrapped / staked / bridged products";
-    var sorted = ROWS.map(function (r) {
-      return r.implied_value_usd;
+    el("statAccountedValue").textContent = String(RADAR.total_protocols);
+    el("statAccountedNote").textContent =
+      ROWS.length + " ranked · " + RADAR.live_size + " live · " + RADAR.excluded_size + " not ranked";
+    var sortedEv = ROWS.map(function (r) {
+      return r.expected_value_usd;
     }).sort(function (a, b) {
       return a - b;
     });
-    var median = sorted[Math.floor(sorted.length / 2)];
-    el("statMedianValue").textContent = money(median);
-    el("statMedianNote").textContent = "Median implied value";
+    el("statEvValue").textContent = money(sortedEv[Math.floor(sortedEv.length / 2)]);
+    el("statEvNote").textContent = "Median expected value";
+    var sortedOdds = ROWS.map(function (r) {
+      return r.odds;
+    }).sort(function (a, b) {
+      return a - b;
+    });
+    el("statOddsValue").textContent = pct(sortedOdds[Math.floor(sortedOdds.length / 2)]);
+    el("statOddsNote").textContent = "Median launch odds";
+    el("accountTotal").textContent = String(RADAR.total_protocols);
+    el("accountBoard").textContent = String(ROWS.length);
+    el("accountLive").textContent = String(RADAR.live_size);
+    el("accountExcluded").textContent = String(RADAR.excluded_size);
+  }
+
+  function renderMethod() {
+    var v = RADAR.validation;
+    el("covWatch").textContent = String(RADAR.watchlist_size);
+    el("covEarly").textContent = String(RADAR.early_size);
+    el("covBoard").textContent = String(ROWS.length);
+    el("covBoard2").textContent = String(ROWS.length);
+    el("covLive").textContent = String(RADAR.live_size);
+    el("covLive2").textContent = String(RADAR.live_size);
+    el("covExcluded").textContent = String(RADAR.excluded_size);
+    el("covExcluded2").textContent = String(RADAR.excluded_size);
+    el("covTotal").textContent = String(RADAR.total_protocols);
+    var fallback = 0;
+    ROWS.forEach(function (r) {
+      if (r.odds_fallback) fallback += 1;
+    });
+    el("oddsCounts").textContent =
+      String(RADAR.total_protocols - (ROWS.length + RADAR.excluded_size)) +
+      " of " + RADAR.total_protocols;
+    el("oddsGlobal").textContent = pct(RADAR.global_odds);
+    el("oddsFallback").textContent = String(fallback);
+    if (v) {
+      el("valBaseA").textContent = v.fold_a.base_med_ape_pct.toFixed(1) + "%";
+      el("valBaseB").textContent = v.fold_b.base_med_ape_pct.toFixed(1) + "%";
+      el("valMedA").textContent = v.fold_a.train_median.toFixed(2);
+      el("valMedB").textContent = v.fold_b.train_median.toFixed(2);
+      el("valRealA").textContent = v.fold_a.real_growth_med_ape_pct.toFixed(1) + "%";
+      el("valRealB").textContent = v.fold_b.real_growth_med_ape_pct.toFixed(1) + "%";
+      el("valShufA").textContent = v.fold_a.shuffled_growth_med_ape_pct.toFixed(1) + "%";
+      el("valShufB").textContent = v.fold_b.shuffled_growth_med_ape_pct.toFixed(1) + "%";
+    }
   }
 
   function renderFooter() {
@@ -206,6 +251,8 @@
     });
     var by = {
       rank: function (a, b) { return a.rank - b.rank; },
+      ev: function (a, b) { return b.expected_value_usd - a.expected_value_usd; },
+      odds: function (a, b) { return b.odds - a.odds; },
       tvl: function (a, b) { return b.tvl_usd - a.tvl_usd; },
       growth: function (a, b) { return b.change_7d - a.change_7d; },
       age: function (a, b) {
@@ -226,7 +273,7 @@
     if (rows.length === 0) {
       var empty = document.createElement("tr");
       var cell = document.createElement("td");
-      cell.colSpan = 8;
+      cell.colSpan = 10;
       cell.className = "empty";
       cell.textContent = "No protocols match these filters.";
       empty.appendChild(cell);
@@ -244,6 +291,8 @@
       if (row.change_7d != null) change.classList.add(row.change_7d >= 0 ? "up" : "down");
       tr.appendChild(change);
       tr.appendChild(textCell(ageText(row.age_days), "num"));
+      tr.appendChild(textCell(pct(row.odds), "num"));
+      tr.appendChild(textCell(money(row.expected_value_usd), "num"));
       var implied = textCell(money(row.implied_value_usd), "num");
       implied.style.fontWeight = "700";
       tr.appendChild(implied);
@@ -276,6 +325,9 @@
       tr.appendChild(change);
       body.appendChild(tr);
     });
+    el("liveCount").textContent =
+      LIVE.length + " protocols — every one in the snapshot that records a token.";
+    el("liveTotal").textContent = String(LIVE.length);
   }
 
   function renderExcluded() {
@@ -288,6 +340,8 @@
       tr.appendChild(textCell(row.reason));
       body.appendChild(tr);
     });
+    el("excludedCount").textContent =
+      EXCLUDED.length + " protocols — every pre-token protocol the board leaves out.";
   }
 
   /* ---------------- model sandbox ---------------- */
@@ -367,16 +421,6 @@
     ];
   }
 
-  function planNumbers(steps) {
-    var fund = 220;
-    var hold = 30;
-    var m1 = steps[0] && steps[0].match(/fund it with \$(\d+)/);
-    if (m1) fund = Number(m1[1]);
-    var m4 = steps[3] && steps[3].match(/at least (\d+) days/);
-    if (m4) hold = Number(m4[1]);
-    return { fund: fund, hold: hold };
-  }
-
   function modelBlock(row) {
     var base = row.tvl_usd * MODEL.base_multiple;
     var lines = [
@@ -386,6 +430,8 @@
       "chains".padEnd(9) + "= " + row.chains.length + " → ×" + row.chain_multiplier.toFixed(4),
       "discount".padEnd(9) + "= ×" + row.derivative_discount,
       "implied".padEnd(9) + "= " + money(row.implied_value_usd),
+      "odds".padEnd(9) + "= " + pct(row.odds) + " of its category's peers record a token" + (row.odds_fallback ? " (small category — global share)" : ""),
+      "expected".padEnd(9) + "= " + money(row.implied_value_usd) + " × " + row.odds.toFixed(3) + " = " + money(row.expected_value_usd),
     ];
     return lines.join("\n");
   }
@@ -435,6 +481,8 @@
     facts.appendChild(factsTitle);
     var factRows = [
       ["Implied value", money(row.implied_value_usd), true],
+      ["Launch odds", pct(row.odds) + (row.odds_fallback ? " (small category — global share)" : ""), true],
+      ["Expected value", money(row.expected_value_usd), true],
       ["TVL", money(row.tvl_usd), false],
       ["7-day TVL change", signedPct(row.change_7d), false],
       ["Category", row.category, false],
@@ -473,6 +521,25 @@
     var farmTitle = document.createElement("h3");
     farmTitle.textContent = "How to farm it";
     card.appendChild(farmTitle);
+
+    var verdict = document.createElement("p");
+    verdict.className = "why";
+    var verdictStrong = document.createElement("strong");
+    verdictStrong.textContent = "Farm verdict: ";
+    verdict.appendChild(verdictStrong);
+    verdict.appendChild(
+      document.createTextNode(
+        "$" +
+          row.farm_cost_usd +
+          " in all (capital plus gas), " +
+          row.farm_active_hours +
+          " active hours, " +
+          money(row.ev_per_hour_usd) +
+          " of expected value per active hour. Hold days are passive and are not counted in the hours.",
+      ),
+    );
+    card.appendChild(verdict);
+
     var farm = document.createElement("ol");
     farm.className = "farm";
     steps.forEach(function (step) {
@@ -482,7 +549,6 @@
     });
     card.appendChild(farm);
 
-    var numbers = planNumbers(steps);
     var below = ROWS.length - row.rank;
     var why = document.createElement("p");
     why.className = "why";
@@ -507,11 +573,11 @@
           ageClause +
           ", beats the " +
           below +
-          " protocols below it. The plan above costs about $" +
-          numbers.fund +
-          " to start and runs for at least " +
-          numbers.hold +
-          " days.",
+          " protocols below it. Its launch odds are " +
+          pct(row.odds) +
+          " from its category's peer record, so its expected value is " +
+          money(row.expected_value_usd) +
+          ".",
       ),
     );
     card.appendChild(why);
@@ -558,6 +624,7 @@
 
   renderHeader();
   renderStats();
+  renderMethod();
   renderFooter();
   fillOptions();
   initSliders();

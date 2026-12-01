@@ -156,7 +156,7 @@ function main(): void {
 
   const early = board.length - parsed.watchlist.length;
   console.log(
-    `token radar: ${parsed.protocols.length} protocols, ${parsed.watchlist.length} on the watchlist, ${board.length} rows scored (${early} early, ${radar.live.length} live set aside)`,
+    `token radar: ${parsed.protocols.length} protocols accounted for — ${board.length} ranked (${early} early), ${radar.live.length} live, ${radar.excluded.length} not ranked`,
   );
   console.log(
     `token radar: wrote ${boardPath}, ${dataPath}, ${dashboardDir} (${dashboardFiles} files), ${screenshotsDir} (${screenshotFiles} images) and ${dossierPath}`,
